@@ -1,0 +1,85 @@
+﻿@model ContactManager.ViewModels.ContactsIndexVm
+@{
+    ViewData["Title"] = "Contacts";
+}
+
+<link rel="stylesheet" href="~/css/contacts.css" />
+
+<div class="page">
+    <div class="header">
+        <div class="title">
+            <h2>Contacts</h2>
+            <p>Upload CSV and manage records.</p>
+        </div>
+
+        <form class="upload" asp-action="UploadCsv" asp-controller="Contacts" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <input class="file-input" type="file" name="file" accept=".csv"
+                   onchange="this.form.requestSubmit();" />
+        </form>
+    </div>
+
+    @if (Model.ImportResult?.Errors?.Any() == true)
+    {
+        <div class="alert">
+            <b>Import errors:</b>
+            <ul>
+                @foreach (var e in Model.ImportResult.Errors)
+                {
+                    <li>Row @e.Row: @e.Message</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="toolbar">
+        <input id="filterName" placeholder="Filter by name" />
+        <input id="filterPhone" placeholder="Filter by phone" />
+
+        <input id="filterSalaryMin" class="num" type="number" step="0.01" placeholder="Salary min" />
+        <input id="filterSalaryMax" class="num" type="number" step="0.01" placeholder="Salary max" />
+
+        <select id="filterMarried">
+            <option value="">Married: any</option>
+            <option value="true">true</option>
+            <option value="false">false</option>
+        </select>
+    </div>
+
+    <table id="contactsTable" class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>DateOfBirth</th>
+                <th>Married</th>
+                <th>Phone</th>
+                <th>Salary</th>
+                <th style="width:220px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model.Contacts)
+            {
+                <tr data-id="@c.Id">
+                    <td data-field="Name">@c.Name</td>
+                    <td data-field="DateOfBirth">@c.DateOfBirth.ToString("yyyy-MM-dd")</td>
+                    <td data-field="Married">@c.Married</td>
+                    <td data-field="Phone">@c.Phone</td>
+                    <td data-field="Salary">@c.Salary</td>
+                    <td style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <a class="btn" asp-action="Edit" asp-route-id="@c.Id">Edit</a>
+
+                        <form asp-action="Delete" asp-route-id="@c.Id" method="post"
+                              onsubmit="return confirm('Delete this contact?');">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-danger" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script src="~/js/Contacts.js"></script>
